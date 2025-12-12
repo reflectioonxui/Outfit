@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outfit - Store | Магазин и Ссылки</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Переменные для удобства */
+        :root {
+            --kaspi-red: #E53935;
+            --insta-purple: #C13584;
+            --telegram-blue: #0088CC;
+            --light-bg: #f8f8f8;
+            --dark-text: #2c3e50;
+            --border-color: #f0f0f0;
+            --primary-color: var(--dark-text);
+        }
+
+        /* ОСНОВНОЙ СТИЛЬ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Arial', sans-serif; 
+            background-color: var(--light-bg); 
+            color: var(--dark-text); 
+            min-height: 100vh; 
+        }
+
+        .main-wrapper { 
+            max-width: 600px; 
+            width: 100%; 
+            margin: 0 auto; 
+            background-color: white; 
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); 
+            min-height: 100vh;
+        }
+
+        /* ШАПКА и ЛОГОТИП (Стиль Kaspi) */
+        header { 
+            background-color: var(--kaspi-red); 
+            color: white;
+            padding: 20px 20px 15px;
+            display: flex; 
+            flex-direction: column; /* Элементы идут сверху вниз */
+            align-items: center; 
+        }
+        
+        /* СТИЛЬ ЛОГОТИПА (ФОТО) */
+        .header-logo {
+            max-height: 80px; 
+            height: auto;
+            margin-bottom: 10px; 
+        }
+        
+        /* СТИЛЬ ТЕКСТА ПОД ЛОГОТИПОМ */
+        .header-text {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 5px;
+        }
+        .header-subtitle {
+            font-size: 0.9em;
+            font-weight: 400;
+            color: white;
+            opacity: 0.8;
+        }
+
+        /* ССЫЛКИ НА СОЦСЕТИ */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            padding: 15px 20px;
+            background-color: white;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .social-link {
+            font-size: 1.6em;
+            color: var(--dark-text);
+            transition: color 0.3s ease-in-out;
+        }
+        .social-link:hover { opacity: 0.8; }
+        .social-link.insta:hover { color: var(--insta-purple); }
+        .social-link.tg:hover { color: var(--telegram-blue); }
+        .social-link.kaspi:hover { color: var(--kaspi-red); }
+        .social-link.wa:hover { color: #25D366; }
+
+        /* СЕКЦИЯ ФИЛЬТРОВ И ПОИСКА */
+        .selector-group { 
+            padding: 15px 20px 0; 
+            background-color: white; 
+            border-bottom: 1px solid var(--border-color);
+        }
+        .filter-title { font-size: 0.9em; font-weight: 600; color: #555; margin: 10px 0 5px; }
+
+        /* ПОИСК */
+        .search-bar { position: relative; width: 100%; margin-bottom: 15px; }
+        #search-input { 
+            width: 100%; padding: 10px 10px 10px 35px; border: 1px solid var(--border-color); 
+            border-radius: 8px; background-color: var(--light-bg); font-size: 1em; outline: none;
+            transition: border-color 0.3s;
+        }
+        #search-input:focus { border-color: var(--kaspi-red); }
+        .search-icon { position: absolute; top: 50%; left: 10px; transform: translateY(-50%); color: #999; pointer-events: none; }
+
+        /* КНОПКИ ФИЛЬТРА */
+        .brand-selector, .category-selector {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto; 
+            padding-bottom: 10px; 
+            margin-bottom: 10px;
+        }
+        .selector-button {
+            display: flex;
+            align-items: center;
+            padding: 7px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            white-space: nowrap; 
+            text-decoration: none;
+            font-size: 0.85em;
+            color: var(--dark-text);
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+        }
+        .selector-button i { margin-right: 5px; font-size: 0.9em; } 
+        .selector-button:hover {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .selector-button.active {
+            background-color: var(--kaspi-red);
+            color: white;
+            border-color: var(--kaspi-red);
+            font-weight: bold;
+            transform: translateY(-2px); 
+        }
+
+        /* СПИСОК ТОВАРОВ */
+        #product-list-container { padding: 0 20px 20px; background-color: white; }
+        .product-list-title { font-size: 1.1em; font-weight: 700; padding: 20px 0 10px; color: var(--kaspi-red); }
+
+        .product-card { 
+            display: flex; 
+            align-items: center; 
+            padding: 15px 0; 
+            border-bottom: 1px solid var(--border-color); 
+            opacity: 1;
+            transition: opacity 0.4s ease-in-out;
+        }
+        .product-card.hidden { display: none; opacity: 0; }
+        .product-card:last-child { border-bottom: none; }
+        
+        /* УВЕЛИЧЕННЫЙ КОНТЕЙНЕР ДЛЯ ФОТОГРАФИЙ (90x110) */
+        .product-image-container { 
+            width: 90px; 
+            height: 110px; 
+            margin-right: 15px; 
+            flex-shrink: 0; 
+        }
+        
+        /* object-fit: contain для полного отображения товара */
+        .product-image { 
+            width: 100%; height: 100%; 
+            object-fit: contain; 
+            border-radius: 6px; 
+            padding: 5px; 
+        }
+
+        .product-details { flex-grow: 1; margin-right: 15px; min-width: 0; }
+        .product-name { font-size: 1.0em; margin-bottom: 5px; line-height: 1.3; font-weight: 600; }
+        
+        .product-price { display: flex; flex-direction: column; font-size: 0.9em; margin-top: 5px; }
+        .price-main { font-weight: bold; color: var(--dark-text); font-size: 1.1em; }
+        .price-credit { color: var(--kaspi-red); font-size: 0.85em; font-weight: 500; margin-top: 3px;}
+        .price-credit i { font-size: 0.9em; }
+
+        .buy-button { 
+            background-color: var(--kaspi-red); 
+            color: white; border: none; 
+            padding: 10px 18px; 
+            border-radius: 8px; 
+            text-decoration: none; 
+            font-weight: bold; 
+            font-size: 0.9em; 
+            flex-shrink: 0; 
+            transition: background-color 0.3s, transform 0.2s; 
+            text-align: center;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(229, 57, 53, 0.2);
+        }
+        .buy-button i { margin-right: 5px; }
+        .buy-button:hover { 
+            background-color: #D32F2F; 
+            transform: translateY(-1px); 
+        }
+        .no-products { 
+            text-align: center; 
+            color: #999; 
+            padding: 50px 0; 
+            font-size: 1em; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper"> 
+
+        <header>
+            <img src="лого.png" alt="Логотип Outfit Алматы" class="header-logo">
+            <span class="header-text">OUTFIT</span>
+            <span class="header-subtitle">Официальный магазин на Kaspi.kz</span>
+        </header>
+
+        <div class="social-links">
+            <a href="https://www.instagram.com/outfit_almaty" target="_blank" class="social-link insta" title="Наш Instagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://t.me/outfit_almaty_channel" target="_blank" class="social-link tg" title="Наш Telegram-канал">
+                <i class="fab fa-telegram-plane"></i>
+            </a>
+            <a href="https://kaspi.kz/shop/store/outfit_store_id" target="_blank" class="social-link kaspi" title="Весь магазин на Kaspi.kz">
+                <i class="fas fa-shopping-bag"></i>
+            </a>
+            <a href="https://wa.me/77070000000" target="_blank" class="social-link wa" title="Написать в WhatsApp">
+                <i class="fab fa-whatsapp"></i>
+            </a>
+        </div>
+        
+        <nav class="selector-group">
+            
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="Поиск товара по названию..." onkeyup="filterProducts()">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+
+            <p class="filter-title">Фильтр по брендам</p>
+            <div class="brand-selector">
+                <a href="#" class="selector-button active" data-filter="all" onclick="selectFilter(this, 'brand')">
+                   <i class="fas fa-list"></i> Все товары
+                </a>
+                <a href="#" class="selector-button" data-filter="Minestone" onclick="selectFilter(this, 'brand')">MINESTONE</a>
+                <a href="#" class="selector-button" data-filter="Joi" onclick="selectFilter(this, 'brand')">Joi</a>
+                <a href="#" class="selector-button" data-filter="Paluan" onclick="selectFilter(this, 'brand')">Paluan</a>
+            </div>
+
+            <p class="filter-title">Фильтр по категориям</p>
+            <div class="category-selector">
+                <a href="#" class="selector-button active" data-filter="all" onclick="selectFilter(this, 'category')">
+                   <i class="fas fa-tags"></i> Все категории
+                </a>
+                <a href="#" class="selector-button" data-filter="Куртка" onclick="selectFilter(this, 'category')">Куртки</a>
+                <a href="#" class="selector-button" data-filter="Ботинки" onclick="selectFilter(this, 'category')">Ботинки</a>
+                <a href="#" class="selector-button" data-filter="Повседневные брюки" onclick="selectFilter(this, 'category')">Повседневные брюки</a>
+                <a href="#" class="selector-button" data-filter="Свитшот" onclick="selectFilter(this, 'category')">Свитшоты</a>
+                <a href="#" class="selector-button" data-filter="Утепленные брюки" onclick="selectFilter(this, 'category')">Утепленные брюки</a>
+                <a href="#" class="selector-button" data-filter="Футболка" onclick="selectFilter(this, 'category')">Футболки</a>
+            </div>
+        </nav>
+
+        <main id="product-list-container">
+            <h2 class="product-list-title">
+                <i class="fas fa-box-open"></i> Товары в наличии
+            </h2>
+
+            <div class="product-card" data-brand="Minestone" data-category="Куртка" data-name="Зимняя куртка MINESTONE синий">
+                <div class="product-image-container">
+                    <img src="2.jpg" alt="Зимняя куртка MINESTONE синий" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Зимняя куртка MINESTONE (Синий)</p>
+                    <p class="product-price">
+                        <span class="price-main">55 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 4 666 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/zimnjaja-kurtka-minestone-kurtka-mst-c25-2-8123-sinii-m-147027808/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Куртка" data-name="Зимняя куртка MINESTONE черный">
+                <div class="product-image-container">
+                    <img src="1.jpg" alt="Зимняя куртка MINESTONE черный" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Зимняя куртка MINESTONE (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">55 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 4 666 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/zimnjaja-kurtka-minestone-kurtka-mst-c25-2-8123-chernyi-2xl-147027970/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Куртка" data-name="Зимняя куртка MINESTONE коричневый">
+                <div class="product-image-container">
+                    <img src="3.jpg" alt="Зимняя куртка MINESTONE коричневый" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Зимняя куртка MINESTONE (Коричневый)</p>
+                    <p class="product-price">
+                        <span class="price-main">52 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 4 416 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/zimnjaja-kurtka-minestone-mst-c25-2-8025-9-korichnevyi-l-147252188/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Куртка" data-name="Зимняя куртка MINESTONE синий 8025-9">
+                <div class="product-image-container">
+                    <img src="4.jpg" alt="Зимняя куртка MINESTONE синий 8025-9" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Зимняя куртка MINESTONE (Синий)</p>
+                    <p class="product-price">
+                        <span class="price-main">52 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 4 416 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/zimnjaja-kurtka-minestone-mst-c25-2-8025-9-sinii-l-147253205/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Куртка" data-name="Зимняя куртка MINESTONE черный 8025-9">
+                <div class="product-image-container">
+                    <img src="5.jpg" alt="Зимняя куртка MINESTONE черный 8025-9" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Зимняя куртка MINESTONE (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">52 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 4 416 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/zimnjaja-kurtka-minestone-mst-c25-2-8025-9-chernyi-l-147252197/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+            
+            <div class="product-card" data-brand="Minestone" data-category="Ботинки" data-name="Ботинки MINESTONE черные am023m-12-1n">
+                <div class="product-image-container">
+                    <img src="6.jpg" alt="Ботинки MINESTONE черные am023m-12-1n" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Ботинки MINESTONE (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">29 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 2 499 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/botinki-minestone-mst-c24-2--am023m-12-1n-chernyi-45-128894797/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Joi" data-category="Повседневные брюки" data-name="Повседневные брюки Joi Joi серый">
+                <div class="product-image-container">
+                    <img src="7.jpg" alt="Повседневные брюки Joi Joi серый" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Повседневные брюки Joi (Серый)</p>
+                    <p class="product-price">
+                        <span class="price-main">18 500 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 542 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/povsednevnye-brjuki-joi-triko-joi-s25-4-jpdk-seryi-s-149957525/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Joi" data-category="Повседневные брюки" data-name="Повседневные брюки Joi Joi черный">
+                <div class="product-image-container">
+                    <img src="8.jpg" alt="Повседневные брюки Joi Joi черный" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Повседневные брюки Joi (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">18 500 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 542 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/povsednevnye-brjuki-joi-triko-joi-s25-4-jpdk-chernyi-s-149957241/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Paluan" data-category="Свитшот" data-name="Свитшот Paluan графит">
+                <div class="product-image-container">
+                    <img src="10.jpg" alt="Свитшот Paluan графит" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Свитшот Paluan (Графит)</p>
+                    <p class="product-price">
+                        <span class="price-main">18 500 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 542 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/svitshot-paluan-odnotonnyi-pln-c24-1-c8016-grafit-l-123355538/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Paluan" data-category="Свитшот" data-name="Свитшот Paluan серый">
+                <div class="product-image-container">
+                    <img src="12.jpg" alt="Свитшот Paluan серый" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Свитшот Paluan (Серый)</p>
+                    <p class="product-price">
+                        <span class="price-main">18 500 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 542 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/svitshot-paluan-odnotonnyi-pln-c24-1-c8016-seryi-l-123355478/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Paluan" data-category="Свитшот" data-name="Свитшот Paluan темно-синий">
+                <div class="product-image-container">
+                    <img src="9.jpg" alt="Свитшот Paluan темно-синий" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Свитшот Paluan (Темно-синий)</p>
+                    <p class="product-price">
+                        <span class="price-main">18 500 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 542 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/svitshot-paluan-odnotonnyi-pln-c24-1-c8016-temno-sinii-l-123442570/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Paluan" data-category="Свитшот" data-name="Свитшот Paluan черный">
+                <div class="product-image-container">
+                    <img src="11.jpg" alt="Свитшот Paluan черный" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Свитшот Paluan (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">18 500 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 542 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/svitshot-paluan-odnotonnyi-pln-c24-1-c8016-chernyi-l-123445017/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Joi" data-category="Куртка" data-name="Демисезонная куртка Joi Joi серый">
+                <div class="product-image-container">
+                    <img src="27.jpg" alt="Демисезонная куртка Joi Joi серый" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Демисезонная куртка Joi (Серый)</p>
+                    <p class="product-price">
+                        <span class="price-main">28 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 2 416 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/demisezonnaja-kurtka-joi-joi-c23-4-2318-seryi-2xl-113385557/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Joi" data-category="Куртка" data-name="Демисезонная куртка Joi Joi зеленый">
+                <div class="product-image-container">
+                    <img src="26.jpg" alt="Демисезонная куртка Joi Joi зеленый" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Демисезонная куртка Joi (Зеленый)</p>
+                    <p class="product-price">
+                        <span class="price-main">28 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 2 416 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/demisezonnaja-kurtka-joi-joi-c23-4-2318-zelenyi-2xl-113385551/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Joi" data-category="Куртка" data-name="Демисезонная куртка Joi Joi черный">
+                <div class="product-image-container">
+                    <img src="25.jpg" alt="Демисезонная куртка Joi Joi черный" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Демисезонная куртка Joi (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">28 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 2 416 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/demisezonnaja-kurtka-joi-joi-c23-4-2318-chernyi-2xl-113385567/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Куртка" data-name="Демисезонная куртка MINESTONE серый">
+                <div class="product-image-container">
+                    <img src="14.jpg" alt="Демисезонная куртка MINESTONE серый" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Демисезонная куртка MINESTONE (Серый)</p>
+                    <p class="product-price">
+                        <span class="price-main">28 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 2 416 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/demisezonnaja-kurtka-minestone-caw-22-12-23-seryi-l-106470264/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Куртка" data-name="Демисезонная куртка MINESTONE черный">
+                <div class="product-image-container">
+                    <img src="13.jpg" alt="Демисезонная куртка MINESTONE черный" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Демисезонная куртка MINESTONE (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">28 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 2 416 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/demisezonnaja-kurtka-minestone-caw-22-12-23-chernyi-l-106470151/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Paluan" data-category="Свитшот" data-name="Свитшот Paluan графит 8075">
+                <div class="product-image-container">
+                    <img src="15.jpg" alt="Свитшот Paluan графит 8075" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Свитшот Paluan C8075 (Графит)</p>
+                    <p class="product-price">
+                        <span class="price-main">18 500 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 542 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/svitshot-paluan-paluan-pln-c25-1-c8075-grafit-s-145145960/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Paluan" data-category="Повседневные брюки" data-name="Повседневные брюки Paluan графит">
+                <div class="product-image-container">
+                    <img src="16.jpg" alt="Повседневные брюки Paluan графит" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Повседневные брюки Paluan (Графит)</p>
+                    <p class="product-price">
+                        <span class="price-main">18 500 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 542 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/povsednevnye-brjuki-paluan-pln-c25-1-c8077-grafit-s-145145966/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Ботинки" data-name="Ботинки MINESTONE черные am697m-3-1">
+                <div class="product-image-container">
+                    <img src="17.jpg" alt="Ботинки MINESTONE черные am697m-3-1" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Ботинки MINESTONE (Черный, am697m)</p>
+                    <p class="product-price">
+                        <span class="price-main">29 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 2 499 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/botinki-minestone-mst-c24-2-am697m-3-1-black-chernyi-45-128905950/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Футболка" data-name="Футболка MINESTONE черная">
+                <div class="product-image-container">
+                    <img src="18.jpg" alt="Футболка MINESTONE черная" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Футболка MINESTONE (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">8 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 749 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/futbolka-minestone-odnotonnyi-futbolka-mst-c24-1-m36801-glb-black-chernyi-m-119271778/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Футболка" data-name="Футболка MINESTONE белая">
+                <div class="product-image-container">
+                    <img src="19.jpg" alt="Футболка MINESTONE белая" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Футболка MINESTONE (Белый)</p>
+                    <p class="product-price">
+                        <span class="price-main">8 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 749 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/futbolka-minestone-odnotonnyi-futbolka-mst-c24-1-m36801-glb-white-belyi-m-119271724/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Joi" data-category="Футболка" data-name="Футболка Joi с принтом черный">
+                <div class="product-image-container">
+                    <img src="21.jpg" alt="Футболка Joi с принтом черный" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Футболка Joi с принтом (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">13 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 166 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/futbolka-joi-krupnyi-print-na-spine-futbolka-joi-c25-3-j9123-chernyi-l-135311723/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Joi" data-category="Футболка" data-name="Футболка Joi с принтом белый">
+                <div class="product-image-container">
+                    <img src="22.jpg" alt="Футболка Joi с принтом белый" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Футболка Joi с принтом (Белый)</p>
+                    <p class="product-price">
+                        <span class="price-main">13 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 166 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/futbolka-joi-krupnyi-print-na-spine-futbolka-joi-c25-3-j9123-belyi-l-135311724/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Joi" data-category="Футболка" data-name="Футболка Joi с принтом бежевый">
+                <div class="product-image-container">
+                    <img src="20.jpg" alt="Футболка Joi с принтом бежевый" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Футболка Joi с принтом (Бежевый)</p>
+                    <p class="product-price">
+                        <span class="price-main">13 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 166 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/futbolka-joi-krupnyi-print-na-spine-futbolka-joi-c25-3-j9123-bezhevyi-l-135313438/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Ботинки" data-name="Ботинки MINESTONE коричневые am7216m-1-y19x">
+                <div class="product-image-container">
+                    <img src="23.jpg" alt="Ботинки MINESTONE коричневые am7216m-1-y19x" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Ботинки MINESTONE (Коричневый)</p>
+                    <p class="product-price">
+                        <span class="price-main">32 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 2 749 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/botinki-minestone-mst-c25-2-am7216m-1-y19x-korichnevyi-43-148011952/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <div class="product-card" data-brand="Minestone" data-category="Утепленные брюки" data-name="Утепленные брюки MINESTONE черный">
+                <div class="product-image-container">
+                    <img src="24.jpg" alt="Утепленные брюки MINESTONE черный" class="product-image">
+                </div>
+                <div class="product-details">
+                    <p class="product-name">Утепленные брюки MINESTONE (Черный)</p>
+                    <p class="product-price">
+                        <span class="price-main">20 990 ₸</span>
+                        <span class="price-credit"><i class="fas fa-bolt"></i> 1 749 ₸ x12</span>
+                    </p>
+                </div>
+                <a href="https://kaspi.kz/shop/p/uteplennye-brjuki-minestone-mst-c25-4-2787a-chernyi-w32-l32-147268907/" target="_blank" class="buy-button">
+                    <i class="fas fa-basket-shopping"></i> Купить
+                </a>
+            </div>
+
+            <p class="no-products hidden" id="no-products-message">
+                <i class="fa-solid fa-arrows-turn-right"></i> Outfit - магазин лучшей мужской одежды.
+            </p>
+            
+        </main>
+
+    </div> 
+    
+    <script>
+        // Код фильтрации
+        let activeBrand = 'all';
+        let activeCategory = 'all';
+        const products = document.querySelectorAll('.product-card');
+        const noProductsMessage = document.getElementById('no-products-message');
+        const searchInput = document.getElementById('search-input');
+
+        function selectFilter(element, type) {
+            event.preventDefault(); 
+            const container = element.parentElement;
+            container.querySelectorAll('.selector-button').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+
+            if (type === 'brand') {
+                activeBrand = element.getAttribute('data-filter');
+            } else if (type === 'category') {
+                activeCategory = element.getAttribute('data-filter');
+            }
+            
+            filterProducts();
+        }
+
+        function filterProducts() {
+            const query = searchInput.value.toLowerCase().trim();
+            let foundCount = 0;
+
+            products.forEach(card => {
+                const brand = card.getAttribute('data-brand');
+                const category = card.getAttribute('data-category');
+                const name = card.getAttribute('data-name').toLowerCase();
+
+                const brandMatch = (activeBrand === 'all' || brand === activeBrand);
+                const categoryMatch = (activeCategory === 'all' || category === activeCategory);
+                const searchMatch = (query === '' || name.includes(query));
+
+                if (brandMatch && categoryMatch && searchMatch) {
+                    card.classList.remove('hidden');
+                    foundCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            if (foundCount === 0) {
+                noProductsMessage.classList.remove('hidden');
+            } else {
+                noProductsMessage.classList.add('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', filterProducts);
+    </script>
+    <script>
+  (function() {
+    const TRACKING_URL = 'https://script.google.com/macros/s/AKfycbxBBgyr7qIUUWNBjXpogjwOEIxc1L6ufy52yzUd3215AB3T8UqCj6yp2_OeuOa18vhe_Q/exec';
+
+    // Генерация / чтение ID пользователя
+    let userId = localStorage.getItem('clickTrackerUserId');
+    if (!userId) {
+      userId = 'user_' + Math.random().toString(36).substring(2, 11);
+      localStorage.setItem('clickTrackerUserId', userId);
+    }
+
+    function sendClickData(payload) {
+      try {
+        const blob = new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=UTF-8' });
+        navigator.sendBeacon(TRACKING_URL, blob);
+      } catch (e) {
+        fetch(TRACKING_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Берём все кнопки "Купить"
+      const buyButtons = document.querySelectorAll('.buy-button');
+
+      buyButtons.forEach(function(button) {
+        button.addEventListener('click', function() {
+          const card = button.closest('.product-card');
+          if (!card) return;
+
+          const payload = {
+            userId: userId,                          // ИД пользователя
+            pageUrl: window.location.href,           // URL страницы сайта
+            productName: card.dataset.name || 
+              (card.querySelector('.product-name') 
+                ? card.querySelector('.product-name').textContent.trim() 
+                : ''),
+            brand: card.dataset.brand || '',         // Бренд
+            category: card.dataset.category || '',   // Категория
+            link: button.href || '',                 // Ссылка (Kaspi)
+            userAgent: navigator.userAgent || '',    // Браузер/устройство
+            referrer: document.referrer || ''        // Откуда пришёл
+          };
+
+          sendClickData(payload);
+          // Ничего не отменяем — переход на Kaspi работает как обычно
+        }, { capture: true });
+      });
+    });
+  })();
+</script>
+
+
+</body>
+</html>
